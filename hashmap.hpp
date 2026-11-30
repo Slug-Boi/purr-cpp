@@ -57,7 +57,7 @@ namespace hashmap {
       public:
         HashMap(size_t size=1) {
             buckets = std::vector<std::vector<std::pair<K,V>>>(size);
-            size = 0;
+            size_ = 0;
         }
 
         void rehash(size_t new_size) {
