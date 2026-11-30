@@ -2,7 +2,6 @@
 #include <algorithm>
 #include <cstdint>
 #include <functional>
-#include <sys/_types/_u_int64_t.h>
 #include <type_traits>
 #include <utility>
 #include <functional>
@@ -32,11 +31,10 @@ namespace hashmap {
 
         std::vector<std::pair<K,V>>& get_bucket(const K& key) {
             size_t index = hash_mixed(key) % buckets.size(); 
-            std::vector<std::pair<K,V>>& bucket = buckets[index];
-            return bucket;
+            return buckets[index];
       }
 
-      uint64_t hash_mixed(const K& key) {  
+      uint64_t hash_mixed(const K& key) const {  
           return splitmix64(std::hash<K>{}(key));
       }
 
@@ -71,7 +69,7 @@ namespace hashmap {
             }
 
             version++;
-            swap(buckets, new_buckets);
+            std::swap(buckets, new_buckets);
             return;
         }
 
@@ -135,7 +133,7 @@ namespace hashmap {
 
         // Please note if you remove a key any value pointer you get can have changed after the remove.
         // can't be a const member due to pointer return
-        V* get(K key) {
+        V* get(const K& key) {
             for (auto& kv : get_bucket(key) ) {
                 if (kv.first == key) {
                   return &kv.second;
@@ -154,8 +152,8 @@ namespace hashmap {
 
         void remove(const K& key) {
             std::vector<std::pair<K,V>>& bucket = get_bucket(key);
-            int before = bucket.size();
-            bucket.erase(remove_if(bucket.begin(), bucket.end(), [&key](const std::pair<K, V>& kv) { return kv.first == key; } ), bucket.end());
+            size_t before = bucket.size();
+            bucket.erase(std::remove_if(bucket.begin(), bucket.end(), [&key](const std::pair<K, V>& kv) { return kv.first == key; } ), bucket.end());
             if (bucket.size() != before ) 
                 size_--;
         }
@@ -163,7 +161,7 @@ namespace hashmap {
         bool contains(const K& key) const {
             const std::vector<std::pair<K,V>>& bucket = get_bucket(key);
 
-            return any_of(bucket.begin(), bucket.end(), [&key](const std::pair<K,V>& kv) { return kv.first == key;}); 
+            return std::any_of(bucket.begin(), bucket.end(), [&key](const std::pair<K,V>& kv) { return kv.first == key;}); 
         }
 
         size_t size() const {
