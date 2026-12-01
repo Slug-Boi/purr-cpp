@@ -1,7 +1,9 @@
 #pragma once
 #include <cstdint>
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
+#include <vector>
 #include <string>
 #include <sys/_types/_u_int64_t.h>
 #include <sys/types.h>
@@ -52,6 +54,39 @@ public:
     float       nextFloat()  { return std::stof(next());  }
     double      nextDouble() { return std::stod(next());  }
     char        nextChar()   { return next().at(0);       }
+
+    template <typename T>
+    std::vector<std::vector<T>> gridVec(int w, int h, char delim='\0') {
+        std::vector<std::vector<T>> out;
+        std::string part;
+
+        for (int i = 0; i < h; i++ ) {
+            std::string line = next();
+            std::stringstream s(line);
+            while (getline(s, part, delim)) {
+                out[i].push_back(part);
+            }
+        }
+
+        return out;
+    }
+
+    template <typename T>
+    T** gridArr(int w, int h) {
+        T** arr = new T*[h];
+        std::string part;
+
+        for (int i = 0; i < h; i++) {
+            arr[i] = new T[w];
+            std::string line = next();
+            // Looping over exactly w elements to make sure we don't segfault
+            for (int j = 0; j < w; j++) {
+                arr[i][j] = line[j];
+            }
+        }
+
+        return arr;
+    }
 };
 
 // Buffered stdout. Use '\n' instead of std::endl (endl forces a flush).
